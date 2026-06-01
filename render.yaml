@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: stix-loyalty
+    runtime: python
+    plan: free
+    rootDir: stix_loyalty
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: STIX_DB
+        value: /tmp/stix_loyalty.sqlite3

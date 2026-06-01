@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stix Loyalty</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <section class="login-view" id="loginView">
+      <form class="login-card" id="loginForm">
+        <p class="kicker">Brasserie Stix</p>
+        <h1>Вход в панель</h1>
+        <label>
+          Логин
+          <input name="username" autocomplete="username" required />
+        </label>
+        <label>
+          Пароль
+          <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit">Войти</button>
+        <a class="guest-link" href="/guest">Регистрация гостя на своём устройстве</a>
+        <a class="guest-link" href="/guest-qr">QR-код для регистрации гостя</a>
+        <div class="demo-users">
+          <strong>Тестовые роли</strong>
+          <span>admin / admin123 — администратор</span>
+          <span>director / director123 — директор</span>
+          <span>owner / owner123 — владелец</span>
+        </div>
+      </form>
+    </section>
+
+    <div class="app-shell" id="appShell" hidden>
+      <header class="topbar">
+        <div>
+          <p class="kicker">Brasserie Stix</p>
+          <h1>Система лояльности ресторана</h1>
+        </div>
+        <div class="top-actions">
+          <div class="user-badge" id="userBadge">Пользователь</div>
+          <div class="status" id="serviceStatus">Проверка сервера...</div>
+          <button class="secondary" id="logoutBtn" type="button">Выйти</button>
+        </div>
+      </header>
+
+      <main class="layout">
+      <section class="panel dashboard">
+        <div class="section-title">
+          <h2>Показатели</h2>
+          <button class="icon-button" id="refreshBtn" title="Обновить данные">↻</button>
+        </div>
+        <div class="metrics">
+          <article>
+            <span>Клиентов</span>
+            <strong id="metricClients">0</strong>
+          </article>
+          <article>
+            <span>Визитов</span>
+            <strong id="metricVisits">0</strong>
+          </article>
+          <article>
+            <span>Выручка</span>
+            <strong id="metricRevenue">0 ₽</strong>
+          </article>
+          <article>
+            <span>Баллов в обороте</span>
+            <strong id="metricPoints">0</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <h2>Регистрация клиента</h2>
+        </div>
+        <form id="clientForm" class="form-grid">
+          <label>
+            Имя
+            <input name="name" autocomplete="name" placeholder="Антон Бутаков" required />
+          </label>
+          <label>
+            Телефон
+            <input name="phone" autocomplete="tel" placeholder="+7 999 000 00 00" required />
+          </label>
+          <label>
+            Дата рождения
+            <input name="birth_date" type="date" />
+          </label>
+          <div class="policy-box full">
+            <strong>Политика безопасности персональных данных гостя</strong>
+            <p>
+              Stix использует имя, телефон и дату рождения только для регистрации в программе
+              лояльности, начисления бонусов, связи с гостем и предоставления персональных
+              предложений. Данные хранятся в локальной базе системы, доступны только
+              уполномоченным сотрудникам и не передаются третьим лицам без законного основания.
+            </p>
+            <p>
+              Гость может запросить уточнение, ограничение обработки или удаление персональных
+              данных, если это не противоречит требованиям законодательства и учётным операциям.
+            </p>
+            <label class="checkbox-label">
+              <input name="personal_data_consent" type="checkbox" required />
+              <span>Гость ознакомлен с политикой и согласен на обработку персональных данных</span>
+            </label>
+          </div>
+          <button type="submit">Добавить клиента</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <h2>Начисление баллов</h2>
+        </div>
+        <form id="visitForm" class="form-grid">
+          <label>
+            QR payload или ID клиента
+            <input name="client_ref" placeholder="S:1:ABC123 или 1" required />
+          </label>
+          <label>
+            Сумма чека
+            <input name="bill_amount" type="number" min="1" step="0.01" placeholder="2500" required />
+          </label>
+          <label>
+            Официант
+            <input name="waiter" placeholder="Иван" />
+          </label>
+          <label>
+            Стол
+            <input name="table_number" placeholder="7" />
+          </label>
+          <button type="submit">Начислить</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <h2>Списание баллов</h2>
+        </div>
+        <form id="redeemForm" class="form-grid compact">
+          <label>
+            ID клиента
+            <input name="client_id" type="number" min="1" required />
+          </label>
+          <label>
+            Баллы
+            <input name="points" type="number" min="100" step="1" required />
+          </label>
+          <button type="submit">Списать</button>
+        </form>
+      </section>
+
+      <section class="panel wide">
+        <div class="section-title">
+          <h2>Клиенты</h2>
+          <input id="clientSearch" class="search" placeholder="Поиск по имени или телефону" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Клиент</th>
+                <th>Телефон</th>
+                <th>Уровень</th>
+                <th>Баллы</th>
+                <th>ПДн</th>
+                <th>QR</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel client-area">
+        <div class="section-title">
+          <h2>Кабинет гостя</h2>
+        </div>
+        <form id="lookupForm" class="lookup">
+          <input name="phone" placeholder="+7 999 000 00 00" required />
+          <button type="submit">Открыть</button>
+        </form>
+        <div id="clientProfile" class="profile empty">Введите телефон гостя</div>
+      </section>
+
+      <section class="panel wide" data-permission="promotions:read">
+        <div class="section-title">
+          <h2>Акции</h2>
+        </div>
+        <form id="promotionForm" class="form-grid promo-form">
+          <label>
+            Название
+            <input name="name" value="Счастливый час Stix" required />
+          </label>
+          <label>
+            Тип
+            <select name="promotion_type">
+              <option value="MULTIPLIER">Множитель</option>
+              <option value="FIXED_BONUS">Фиксированный бонус</option>
+            </select>
+          </label>
+          <label>
+            Дата начала
+            <input name="starts_on" type="date" value="2026-05-01" required />
+          </label>
+          <label>
+            Дата окончания
+            <input name="ends_on" type="date" value="2026-12-31" required />
+          </label>
+          <label>
+            Дни недели
+            <input name="weekdays" value="0,1,2,3,4" required />
+          </label>
+          <label>
+            Мин. чек
+            <input name="min_bill_amount" type="number" value="1000" min="0" step="0.01" />
+          </label>
+          <label>
+            Множитель
+            <input name="multiplier" type="number" value="1.5" min="1" step="0.1" />
+          </label>
+          <label>
+            Бонус
+            <input name="fixed_bonus" type="number" value="0" min="0" step="1" />
+          </label>
+          <label class="full">
+            Описание
+            <textarea name="description" rows="2">Дополнительные баллы за чек от 1000 рублей в будние дни.</textarea>
+          </label>
+          <button type="submit">Добавить акцию</button>
+        </form>
+        <div id="promotionsList" class="promotions"></div>
+      </section>
+
+      <section class="panel wide" data-permission="staff:read">
+        <div class="section-title">
+          <h2>Сотрудники</h2>
+        </div>
+        <form id="staffForm" class="form-grid promo-form">
+          <label>
+            Логин
+            <input name="username" placeholder="manager" required />
+          </label>
+          <label>
+            ФИО
+            <input name="full_name" placeholder="Менеджер смены" required />
+          </label>
+          <label>
+            Роль
+            <select name="role">
+              <option value="administrator">Администратор</option>
+              <option value="director">Директор</option>
+              <option value="owner">Владелец</option>
+            </select>
+          </label>
+          <label>
+            Пароль
+            <input name="password" type="password" minlength="6" placeholder="минимум 6 символов" required />
+          </label>
+          <button type="submit">Добавить сотрудника</button>
+        </form>
+        <div id="staffList" class="staff-list"></div>
+      </section>
+
+      <section class="panel wide">
+        <div class="section-title">
+          <h2>Последние операции</h2>
+        </div>
+        <div id="transactionsList" class="transactions"></div>
+      </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

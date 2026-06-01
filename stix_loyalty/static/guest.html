@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stix Loyalty — регистрация гостя</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="guest-body">
+    <main class="guest-layout">
+      <section class="guest-hero">
+        <p class="kicker">Brasserie Stix</p>
+        <h1>Карта лояльности гостя</h1>
+        <p>
+          Заполните короткую форму, подтвердите согласие на обработку персональных данных
+          и покажите QR-код официанту при оплате счёта.
+        </p>
+      </section>
+
+      <section class="panel guest-card" id="registerPanel">
+        <div class="section-title">
+          <h2>Регистрация</h2>
+        </div>
+        <form id="guestForm" class="guest-form">
+          <label>
+            Имя
+            <input name="name" autocomplete="name" required />
+          </label>
+          <label>
+            Номер телефона
+            <input
+              name="phone"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="+7 (___) ___-__-__"
+              maxlength="18"
+              required
+            />
+            <span class="field-hint">Используется для поиска карты и начисления баллов.</span>
+          </label>
+          <label>
+            Дата рождения
+            <input name="birth_date" type="date" />
+          </label>
+          <div class="policy-box">
+            <strong>Политика безопасности персональных данных</strong>
+            <p>
+              Stix использует имя, телефон и дату рождения для участия в программе лояльности:
+              начисления бонусов, идентификации гостя и предоставления персональных предложений.
+              Данные доступны только уполномоченным сотрудникам и не передаются третьим лицам
+              без законного основания.
+            </p>
+            <label class="checkbox-label">
+              <input name="personal_data_consent" type="checkbox" required />
+              <span>Я ознакомлен(а) с политикой и согласен(на) на обработку персональных данных</span>
+            </label>
+          </div>
+          <button type="submit">Получить QR-код</button>
+        </form>
+      </section>
+
+      <section class="panel guest-card" id="profilePanel" hidden>
+        <div class="section-title">
+          <h2>Моя карта</h2>
+          <button class="secondary" id="resetGuestBtn" type="button">Зарегистрировать заново</button>
+        </div>
+        <div id="guestProfile" class="guest-profile"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <script src="/static/guest.js"></script>
+  </body>
+</html>
